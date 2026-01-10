@@ -28,7 +28,7 @@ export class CreateClientModalComponent implements OnChanges {
     this.clientForm = this.fb.group({
       name: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
-      document: ['', Validators.required],
+      document: ['', [Validators.required, Validators.minLength(11)]],
       phone: ['', Validators.required]
     });
   }
@@ -46,6 +46,12 @@ export class CreateClientModalComponent implements OnChanges {
         this.clientForm.reset();
       }
     }
+  }
+
+  onNumberInput(event: any, field: string): void {
+    const input = event.target as HTMLInputElement;
+    const sanitized = input.value.replace(/\D/g, '');
+    this.clientForm.get(field)?.setValue(sanitized, { emitEvent: false });
   }
 
   onSubmit() {

@@ -61,6 +61,15 @@ export class CreateOrderModalComponent implements OnInit {
     this.items.removeAt(index);
   }
 
+  validateQuantity(event: any, index: number): void {
+    const input = event.target as HTMLInputElement;
+    let value = input.value.replace(/\D/g, '');
+    
+    if (value === '0') value = '1';
+
+    this.items.at(index).get('quantity')?.setValue(value ? Number(value) : '', { emitEvent: true });
+  }
+
   calculateTotal() {
     let total = 0;
     const formItems = this.items.value;

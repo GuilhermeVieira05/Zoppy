@@ -29,7 +29,7 @@ export class OrderDetailComponent implements OnInit {
   isLoading = false;
 
   selectedProductId: string = '';
-  quantity: number = 1;
+  quantity: any = 1; 
 
   showModal = false;
   itemToDelete: OrderItem | null = null;
@@ -57,8 +57,7 @@ export class OrderDetailComponent implements OnInit {
         this.order = data;
         this.isLoading = false;
       },
-      error: (err) => {
-        console.error(err);
+      error: () => {
         this.toastService.error('Erro ao carregar pedido.');
         this.isLoading = false;
         this.router.navigate(['/orders']); 
@@ -68,30 +67,34 @@ export class OrderDetailComponent implements OnInit {
 
   fetchProducts() {
     this.productService.getProducts({ limit: 100 }).subscribe({
-      next: (res) => {
-        this.products = res.data;
-      }
+      next: (res) => this.products = res.data
     });
+  }
+
+  onQuantityInput(event: any) {
+    const value = event.target.value.replace(/\D/g, '');
+    this.quantity = value ? Number(value) : '';
   }
 
   addItem() {
     if (!this.order || !this.selectedProductId) return;
+    if (this.quantity <= 0) {
+      this.toastService.error('A quantidade deve ser pelo menos 1.');
+      return;
+    }
 
     this.isLoading = true;
-    const payload = {
+    this.orderService.addItem(this.order.id, {
       productId: this.selectedProductId,
-      quantity: this.quantity
-    };
-
-    this.orderService.addItem(this.order.id, payload).subscribe({
+      quantity: Number(this.quantity)
+    }).subscribe({
       next: (updatedOrder) => {
         this.order = updatedOrder; 
-        this.toastService.success('Item adicionado com sucesso!');
+        this.toastService.success('Item adicionado!');
         this.resetForm();
         this.isLoading = false;
       },
-      error: (err) => {
-        console.error(err);
+      error: () => {
         this.toastService.error('Erro ao adicionar item.');
         this.isLoading = false;
       }
@@ -110,7 +113,6 @@ export class OrderDetailComponent implements OnInit {
 
   confirmDelete() {
     if (!this.order || !this.itemToDelete) return;
-
     this.showModal = false; 
     this.isLoading = true;
 
@@ -121,11 +123,9 @@ export class OrderDetailComponent implements OnInit {
         this.isLoading = false;
         this.itemToDelete = null;
       },
-      error: (err) => {
-        console.error(err);
+      error: () => {
         this.toastService.error('Erro ao remover item.');
         this.isLoading = false;
-        this.itemToDelete = null;
       }
     });
   }

@@ -1,6 +1,7 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
 import { Order } from "./order.entity";
 import { Product } from "../../product/entities/product.entity";
+import { Exclude } from "class-transformer";
 
 @Entity()
 export class OrderItem {
@@ -9,6 +10,7 @@ export class OrderItem {
 
     @ManyToOne(() => Order, (order) => order.items, { onDelete: 'CASCADE' })
     @JoinColumn({ name: 'orderId' })
+    @Exclude()
     order: Order;
 
     @Column()

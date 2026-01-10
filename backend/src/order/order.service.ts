@@ -114,7 +114,7 @@ export class OrderService {
         product,
         quantity: orderItem.quantity,
         unitPrice: product.price,
-        order: order, 
+        orderId: order.id, 
       } as any);
     }
 

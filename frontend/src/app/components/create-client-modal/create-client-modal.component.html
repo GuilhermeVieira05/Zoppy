@@ -12,39 +12,65 @@
 
     <form [formGroup]="clientForm" (ngSubmit)="onSubmit()">
       <div class="space-y-4">
+        
         <div>
            <label class="block text-sm font-medium text-gray-700 mb-1">Nome Completo</label>
-           <input type="text" formControlName="name" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+           <input type="text" formControlName="name" 
+             [class.border-red-500]="clientForm.get('name')?.invalid && clientForm.get('name')?.touched"
+             class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+           <p *ngIf="clientForm.get('name')?.invalid && clientForm.get('name')?.touched" class="text-red-500 text-xs mt-1">
+             O nome é obrigatório.
+           </p>
         </div>
+
         <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-            <input type="email" formControlName="email" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input type="email" formControlName="email" 
+              placeholder="exemplo@email.com"
+              [class.border-red-500]="clientForm.get('email')?.invalid && clientForm.get('email')?.touched"
+              class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <div *ngIf="clientForm.get('email')?.invalid && clientForm.get('email')?.touched" class="text-red-500 text-xs mt-1">
+              <span *ngIf="clientForm.get('email')?.errors?.['required']">O e-mail é obrigatório.</span>
+              <span *ngIf="clientForm.get('email')?.errors?.['email']">Informe um e-mail válido.</span>
+            </div>
           </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Documento</label>
-              <input type="text" formControlName="document" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <label class="block text-sm font-medium text-gray-700 mb-1">Documento (CPF/CNPJ)</label>
+              <input type="text" formControlName="document" 
+                placeholder="Apenas números"
+                maxlength="14"
+                (input)="onNumberInput($event, 'document')"
+                [class.border-red-500]="clientForm.get('document')?.invalid && clientForm.get('document')?.touched"
+                class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <div *ngIf="clientForm.get('document')?.invalid && clientForm.get('document')?.touched" class="text-red-500 text-xs mt-1">
+                <span *ngIf="clientForm.get('document')?.errors?.['required']">O documento é obrigatório.</span>
+                <span *ngIf="clientForm.get('document')?.errors?.['minlength']">Mínimo 11 dígitos.</span>
+              </div>
             </div>
+
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Telefone</label>
-              <input type="text" formControlName="phone" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <input type="text" formControlName="phone" 
+                placeholder="(31) 99999-9999"
+                maxlength="11"
+                (input)="onNumberInput($event, 'phone')"
+                [class.border-red-500]="clientForm.get('phone')?.invalid && clientForm.get('phone')?.touched"
+                class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <p *ngIf="clientForm.get('phone')?.invalid && clientForm.get('phone')?.touched" class="text-red-500 text-xs mt-1">
+                Telefone obrigatório (apenas números).
+              </p>
             </div>
           </div>
       </div>
 
       <div class="mt-6 flex justify-end gap-3">
-        <button
-          type="button"
-          (click)="close.emit()"
-          class="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md"
-        >
+        <button type="button" (click)="close.emit()" class="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md">
           Cancelar
         </button>
-        <button
-          type="submit"
-          [disabled]="clientForm.invalid"
-          class="px-4 py-2 bg-indigo-600 text-white hover:bg-indigo-700 rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
-        >
+        <button type="submit" [disabled]="clientForm.invalid"
+          class="px-4 py-2 bg-indigo-600 text-white hover:bg-indigo-700 rounded-md disabled:opacity-50 disabled:bg-gray-400 disabled:cursor-not-allowed">
           {{ clientToEdit ? 'Atualizar' : 'Salvar' }}
         </button>
       </div>

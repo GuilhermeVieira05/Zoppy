@@ -35,6 +35,27 @@ export class CreateProductModalComponent implements OnChanges {
     }
   }
 
+  /**
+   * Impede a digitação de sinais de negativo e letras
+   * @param isDecimal Permite ponto ou vírgula se for preço
+   */
+  validateInput(event: any, field: string, isDecimal: boolean = false): void {
+    const input = event.target as HTMLInputElement;
+    let value = input.value;
+
+    if (isDecimal) {
+      // Para preço: permite apenas números e um ponto decimal
+      value = value.replace(/[^0-9.]/g, '');
+      const parts = value.split('.');
+      if (parts.length > 2) value = parts[0] + '.' + parts.slice(1).join('');
+    } else {
+      // Para estoque: apenas números inteiros
+      value = value.replace(/\D/g, '');
+    }
+
+    this.productForm.get(field)?.setValue(value, { emitEvent: false });
+  }
+
   onSubmit() {
     if (this.productForm.valid) {
       const formValue = this.productForm.value;
