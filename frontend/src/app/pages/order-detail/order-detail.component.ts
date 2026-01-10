@@ -72,13 +72,18 @@ export class OrderDetailComponent implements OnInit {
   }
 
   onQuantityInput(event: any) {
-    const value = event.target.value.replace(/\D/g, '');
+    const input = event.target as HTMLInputElement;
+    const value = input.value.replace(/\D/g, '');
+    
     this.quantity = value ? Number(value) : '';
+    input.value = value;
   }
 
   addItem() {
     if (!this.order || !this.selectedProductId) return;
-    if (this.quantity <= 0) {
+    
+    const qty = Number(this.quantity);
+    if (isNaN(qty) || qty <= 0) {
       this.toastService.error('A quantidade deve ser pelo menos 1.');
       return;
     }
@@ -86,7 +91,7 @@ export class OrderDetailComponent implements OnInit {
     this.isLoading = true;
     this.orderService.addItem(this.order.id, {
       productId: this.selectedProductId,
-      quantity: Number(this.quantity)
+      quantity: qty
     }).subscribe({
       next: (updatedOrder) => {
         this.order = updatedOrder; 
