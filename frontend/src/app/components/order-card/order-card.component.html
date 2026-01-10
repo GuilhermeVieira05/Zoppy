@@ -1,0 +1,60 @@
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 hover:shadow-md transition-shadow cursor-default">
+  
+  <div class="flex justify-between items-start mb-4">
+    <div>
+      <h3 class="font-bold text-gray-800 text-lg line-clamp-1">
+        {{ order.client.name || 'Cliente Removido' }}
+      </h3>
+      <p class="text-xs text-gray-500">ID: #{{ order.id.substring(0, 8) }}</p>
+    </div>
+    
+    <span class="px-2 py-1 rounded-full text-xs font-semibold uppercase tracking-wide"
+      [ngClass]="{
+        'bg-yellow-100 text-yellow-700': order.status === 'PENDING',
+        'bg-green-100 text-green-700': order.status === 'PAID',
+        'bg-red-100 text-red-700': order.status === 'CANCELED'
+      }">
+      {{ order.status === 'PENDING' ? 'Pendente' : (order.status === 'PAID' ? 'Pago' : 'Cancelado') }}
+    </span>
+  </div>
+
+  <div class="space-y-2 mb-4">
+    <div class="flex items-center gap-2 text-sm text-gray-600">
+      <ng-icon name="lucideCalendar" size="16" class="text-indigo-400"></ng-icon>
+      <span>{{ order.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+    </div>
+    <div class="flex items-center gap-2 text-sm text-gray-600">
+      <ng-icon name="lucideBox" size="16" class="text-indigo-400"></ng-icon>
+      <span>{{ order.items.length }} itens</span>
+    </div>
+  </div>
+
+  <hr class="border-gray-50 mb-4">
+
+  <div class="flex justify-between items-center">
+    
+    <div>
+      <span class="text-gray-500 text-xs block">Valor Total</span>
+      <span class="text-xl font-bold text-indigo-600">
+        {{ order.totalAmount | currency:'BRL' }}
+      </span>
+    </div>
+    
+    <div class="flex items-center gap-2">
+      <button 
+        [routerLink]="['/orders', order.id]"
+        class="px-4 py-2 bg-indigo-50 text-indigo-600 text-sm font-bold rounded-lg hover:bg-indigo-600 hover:text-white transition-colors">
+        Ver pedido
+      </button>
+
+      <button 
+        (click)="onDelete($event)"
+        class="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors border border-transparent hover:border-red-100"
+        title="Cancelar Pedido"
+      >
+        <ng-icon name="lucideTrash2" size="20"></ng-icon>
+      </button>
+    </div>
+
+  </div>
+</div>

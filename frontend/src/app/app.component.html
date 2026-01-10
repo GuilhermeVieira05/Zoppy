@@ -1,0 +1,14 @@
+<app-navbar></app-navbar>
+
+<div class="min-h-screen bg-gray-50/50">
+  <router-outlet></router-outlet>
+</div>
+
+<ng-container *ngIf="toastData$ | async as data">
+  <app-toast
+    [message]="data.message"
+    [type]="data.type"
+    [duration]="data.duration || 3000"
+    (close)="handleClose()"
+  ></app-toast>
+</ng-container>

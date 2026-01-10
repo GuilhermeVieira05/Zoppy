@@ -1,0 +1,60 @@
+<div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-gray-100 pt-6 bg-white px-4 py-3 sm:px-6">
+  
+  <div class="flex items-center gap-3 text-sm text-gray-500 order-2 sm:order-1">
+    <span>Itens por página:</span>
+    <select 
+      [value]="itemsPerPage" 
+      (change)="onSizeChange($event)"
+      class="block w-20 rounded-md border-gray-300 py-1.5 pl-3 pr-8 text-base focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm shadow-sm bg-white cursor-pointer"
+    >
+      <option *ngFor="let size of pageSizeOptions" [value]="size">
+        {{ size }}
+      </option>
+    </select>
+  </div>
+
+  <div class="hidden md:block text-sm text-gray-700 order-1 sm:order-2">
+     <span class="font-medium">{{ (currentPage - 1) * itemsPerPage + 1 }}</span>
+     -
+     <span class="font-medium">{{ (currentPage * itemsPerPage) > totalItems ? totalItems : (currentPage * itemsPerPage) }}</span>
+     de
+     <span class="font-medium">{{ totalItems }}</span>
+  </div>
+
+  <div class="order-1 sm:order-3 w-full sm:w-auto flex justify-center sm:justify-end">
+    <nav class="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
+      
+      <button
+        (click)="onPageChange(currentPage - 1)"
+        [disabled]="currentPage === 1"
+        class="relative inline-flex items-center rounded-l-md px-2 py-2 text-gray-400 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        <span class="sr-only">Anterior</span>
+        <ng-icon name="lucideChevronLeft" size="20"></ng-icon>
+      </button>
+      
+      <button
+        *ngFor="let page of pagesArray"
+        (click)="onPageChange(page)"
+        [class.bg-indigo-600]="page === currentPage"
+        [class.text-white]="page === currentPage"
+        [class.text-gray-900]="page !== currentPage"
+        [class.hover:bg-gray-50]="page !== currentPage"
+        [class.ring-gray-300]="page !== currentPage"
+        [class.focus:outline-offset-0]="page === currentPage"
+        class="relative inline-flex items-center px-4 py-2 text-sm font-semibold ring-1 ring-inset focus:z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+      >
+        {{ page }}
+      </button>
+
+      <button
+        (click)="onPageChange(currentPage + 1)"
+        [disabled]="currentPage === totalPages"
+        class="relative inline-flex items-center rounded-r-md px-2 py-2 text-gray-400 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        <span class="sr-only">Próxima</span>
+        <ng-icon name="lucideChevronRight" size="20"></ng-icon>
+      </button>
+    </nav>
+  </div>
+</div>
