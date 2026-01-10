@@ -1,15 +1,22 @@
-FROM node:20-alpine
+FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-RUN npm install -g @angular/cli
+COPY package*.json ./
+RUN npm ci --only=production --silent
+
+FROM node:20-alpine AS development
+
+WORKDIR /app
+
+RUN npm install -g @angular/cli@latest
 
 COPY package*.json ./
 
-RUN npm install --legacy-peer-deps
+RUN npm install --legacy-peer-deps --silent --no-audit --no-fund
 
 COPY . .
 
 EXPOSE 4200
 
-CMD ["ng", "serve", "--host", "0.0.0.0", "--poll", "2000"]
+CMD ["ng", "serve", "--host", "0.0.0.0", "--poll", "2000", "--disable-host-check"]

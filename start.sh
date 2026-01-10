@@ -33,7 +33,7 @@ if [ $? -eq 0 ]; then
   echo -e "${YELLOW}📜 Exibindo logs da API (Pressione CTRL+C para sair dos logs, o container continuará rodando)${NC}"
   echo -e "---------------------------------------------------"
   
-  # docker-compose logs -f backend
+  docker-compose logs -f
 else
   echo -e "${RED}❌ Falha ao subir os containers.${NC}"
   exit 1

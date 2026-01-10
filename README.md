@@ -59,6 +59,11 @@ docker-compose down -v
 
 > Nota: em Windows o primeiro build pode ser mais lento. O `docker-compose.yml` expõe o Postgres em 5432 no host; se precisar conectar externamente, use `DB_PORT=5432`.
 
+**Após iniciar com Docker, a aplicação estará disponível em:**
+- Frontend (Angular): `http://localhost:4200`
+- Backend (API): `http://localhost:3000`
+- Banco de dados (PostgreSQL): `localhost:5434`
+
 ---
 
 ## Rodando sem Docker (desenvolvimento local)
@@ -73,14 +78,14 @@ Você pode rodar o backend e o frontend diretamente em sua máquina.
 cd backend
 ```
 
-2. Copie ou crie um arquivo `.env` na pasta `backend` com as variáveis necessárias. Exemplo mínimo:
+2. Copie ou crie um arquivo `.env` na pasta `backend` com as variáveis necessárias. Exemplo:
 
 ```env
-DB_HOST=localhost
+DB_HOST=db.mtqddxoefgojdjumtccc.supabase.co
 DB_PORT=5432
 DB_USER=postgres
-DB_PASSWORD=postgres
-DB_NAME=zoppy_db
+DB_PASSWORD=Zoppy_Desafio%
+DB_NAME=postgres
 PORT=3000
 ```
 
@@ -93,18 +98,46 @@ npm run start:dev
 
 4. A API ficará disponível em `http://localhost:3000`.
 
-> Dica: se você não tiver um PostgreSQL local, pode iniciar apenas o serviço do banco via Docker:
+> **Usando Supabase (banco na nuvem):**
+>
+> Se preferir usar um banco de dados gerenciado, configure as variáveis no `.env` com suas credenciais do Supabase:
+>
+> ```env
+> DB_HOST=db.mtqddxoefgojdjumtccc.supabase.co
+> DB_PORT=5432
+> DB_USER=postgres
+> DB_PASSWORD=Zoppy_Desafio%
+> DB_NAME=postgres
+> PORT=3000
+> ```
+>
+> Com Supabase configurado, não é necessário rodar o container do Postgres localmente.
+> Por ser um banco de dados de teste, as variáveis acima estão ligadas a um banco de dados no Supabase e podem ser utilizadas.
 
-```bash
-docker run -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=zoppy_db -p 5432:5432 -d postgres:15-alpine
-```
+> **Usando Postgres local via Docker:**
+>
+> Se você não tiver um PostgreSQL local e não quiser usar Supabase, pode iniciar apenas o serviço do banco via Docker:
+>
+> ```bash
+> docker run -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=zoppy_db -p 5432:5432 -d postgres:15-alpine
+> ```
 
 ### Frontend (Angular)
 
-O frontend não está incluído neste repositório (ou está em pasta separada). Para rodar o front localmente:
+Para rodar o frontend localmente:
 
-1. Entre na pasta do frontend (por exemplo `frontend/`)
-2. Instale dependências: `npm install`
+1. Entre na pasta do frontend:
+
+```bash
+cd frontend
+```
+
+2. Instale dependências:
+
+```bash
+npm install
+```
+
 3. Inicie o servidor de desenvolvimento:
 
 ```bash
