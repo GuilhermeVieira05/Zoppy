@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { ProductRepository } from './repositories/product.repository';
@@ -15,10 +15,10 @@ export class ProductService {
     return this.productRepo.createProduct(createProductDto);
   }
 
-  findAll(filters: FilterProductDto) {
+  async findAll(filters: FilterProductDto) {
     if (filters.minPrice && filters.maxPrice) {
       if (filters.minPrice > filters.maxPrice) {
-        throw new NotFoundException('O preço mínimo não pode ser maior que o preço máximo');
+        throw new BadRequestException('O preço mínimo não pode ser maior que o preço máximo');
       }
     }
     

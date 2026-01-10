@@ -2,9 +2,9 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { CreateOrderDto, SaveOrderInput } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
 import { OrderRepository } from './repositories/order.repository';
-import { ProductRepository } from 'src/product/repositories/product.repository';
 import { AddOrderItemDto } from './dto/add-order-item.dto';
 import { FilterOrderDto } from './dto/filter-order.dto'; 
+import { ProductRepository } from '../product/repositories/product.repository';
 
 @Injectable()
 export class OrderService {
