@@ -24,16 +24,18 @@ Este repositório contém a solução do desafio técnico — uma aplicação Fu
 
 ---
 
-## Rodando com Docker (recomendado)
+## Rodando a Aplicação (passo a passo)
 
-O projeto fornece o `docker-compose.yml` e os scripts `start.sh` / `stop.sh` para facilitar a execução.
+1) Clone o repositório e entre na pasta:
 
-### Passos
+```bash
+git clone https://github.com/<seu-usuario>/Zoppy.git
+cd Zoppy
+```
 
-1. Certifique-se que o Docker está instalado e rodando.
-2. Na raiz do projeto, execute:
+2) Docker (recomendado)
 
-LINUX / macOS:
+- **Linux / macOS**
 
 ```bash
 # na raiz do repositório
@@ -44,7 +46,7 @@ chmod +x start.sh stop.sh
 ./stop.sh
 ```
 
-WINDOWS:
+- **Windows (PowerShell ou CMD)**
 
 ```powershell
 # na raiz do repositório (PowerShell ou CMD)
@@ -55,15 +57,7 @@ docker-compose logs -f backend
 docker-compose down -v
 ```
 
-Ou manualmente:
-
-```bash
-docker-compose up -d --build
-docker-compose logs -f backend
-docker-compose down -v
-```
-
-Observação: o `docker-compose.yml` deste projeto expõe o Postgres na porta `5432` no host. Se for necessário conectar externamente ao banco, use `DB_PORT=5432`.
+> Nota: em Windows o primeiro build pode ser mais lento. O `docker-compose.yml` expõe o Postgres em 5432 no host; se precisar conectar externamente, use `DB_PORT=5432`.
 
 ---
 
