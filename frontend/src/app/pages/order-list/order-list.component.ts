@@ -62,7 +62,7 @@ export class OrderListComponent implements OnInit {
       this.refresh$
     ]).pipe(
       switchMap(([term, page, limit]) => {
-        return this.orderService.findAll({
+        return this.orderService.getOrders({
           limit,
           offset: (page - 1) * limit
         }).pipe(

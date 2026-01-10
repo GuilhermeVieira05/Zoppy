@@ -6,22 +6,12 @@
 
   <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
     <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-5">
-      <div class="h-14 w-14 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-        <ng-icon name="lucideDollarSign" size="28"></ng-icon>
-      </div>
-      <div>
-        <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">Faturamento Total</p>
-        <h2 class="text-2xl font-black text-gray-900">R$ 24.500,00</h2>
-      </div>
-    </div>
-
-    <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-5">
       <div class="h-14 w-14 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
         <ng-icon name="lucideShoppingBag" size="28"></ng-icon>
       </div>
       <div>
-        <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">Pedidos Ativos</p>
-        <h2 class="text-2xl font-black text-gray-900">42</h2>
+        <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">Pedidos Realizados</p>
+        <h2 class="text-2xl font-black text-gray-900">{{ totalOrders }}</h2>
       </div>
     </div>
 
@@ -30,8 +20,18 @@
         <ng-icon name="lucideUsers" size="28"></ng-icon>
       </div>
       <div>
-        <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">Clientes Base</p>
-        <h2 class="text-2xl font-black text-gray-900">128</h2>
+        <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">Clientes na Base</p>
+        <h2 class="text-2xl font-black text-gray-900">{{ totalClients }}</h2>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-5">
+      <div class="h-14 w-14 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+        <ng-icon name="lucidePackage" size="28"></ng-icon>
+      </div>
+      <div>
+        <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">Itens no Catálogo</p>
+        <h2 class="text-2xl font-black text-gray-900">{{ totalProducts }}</h2>
       </div>
     </div>
   </div>

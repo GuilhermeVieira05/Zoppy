@@ -12,7 +12,7 @@ export class OrderService {
 
   constructor(private http: HttpClient) {}
 
-  findAll(filters: { clientId?: string, limit?: number, offset?: number }): Observable<PaginatedResponse<Order>> {
+  getOrders(filters: { clientId?: string, limit?: number, offset?: number }): Observable<PaginatedResponse<Order>> {
     let params = new HttpParams();
     
     if (filters.clientId) params = params.set('clientId', filters.clientId);
