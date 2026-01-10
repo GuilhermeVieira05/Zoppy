@@ -4,6 +4,7 @@ import { UpdateOrderDto } from './dto/update-order.dto';
 import { OrderRepository } from './repositories/order.repository';
 import { ProductRepository } from 'src/product/repositories/product.repository';
 import { AddOrderItemDto } from './dto/add-order-item.dto';
+import { FilterOrderDto } from './dto/filter-order.dto'; 
 
 @Injectable()
 export class OrderService {
@@ -15,7 +16,7 @@ export class OrderService {
 
   async create(createOrderDto: CreateOrderDto) {
     const { clientId, items } = createOrderDto;
-    let totalAmout = 0;
+    let totalAmount = 0;
     const itemsToSave = [];
 
     for (const item of items) {
@@ -26,13 +27,13 @@ export class OrderService {
       }
 
       if (product.stock < item.quantity) {
-        throw new NotFoundException(`Estoque insuficiente para o produto ${product.name}`);
+        throw new BadRequestException(`Estoque insuficiente para o produto ${product.name}`);
       }
 
       product.stock -= item.quantity;
       await this.productRepo.updateStock(product.id, product.stock);
 
-      totalAmout += product.price * item.quantity;
+      totalAmount += Number(product.price) * item.quantity;
 
       itemsToSave.push({
         product: product,
@@ -44,27 +45,44 @@ export class OrderService {
     const orderData: SaveOrderInput = {
       clientId,
       items: itemsToSave,
-      totalAmount: totalAmout,
+      totalAmount: totalAmount,
     };
 
     return this.orderRepo.createOrder(orderData);    
-
   }
 
-  findAll() {
-    return `This action returns all order`;
+  async findAll(filters: FilterOrderDto) {
+    return this.orderRepo.findAll(filters);
   }
 
-  findOne(id: string) {
-    return `This action returns a #${id} order`;
+  async findOne(id: string) {
+    const order = await this.orderRepo.findOrderById(id);
+    if (!order) {
+        throw new NotFoundException(`Pedido #${id} não encontrado`);
+    }
+    return order;
   }
 
-  update(id: string, updateOrderDto: UpdateOrderDto) {
-    return `This action updates a #${id} order`;
+  async update(id: string, updateOrderDto: UpdateOrderDto) {
+    await this.findOne(id);
+    
+    return this.orderRepo.update(id, updateOrderDto as any);
   }
 
-  remove(id: string) {
-    return `This action removes a #${id} order`;
+  async remove(id: string) {
+    const order = await this.findOne(id);
+
+    for (const item of order.items) {
+        if (item.product && item.product.id) {
+            const product = await this.productRepo.getProductById(item.product.id);
+            if (product) {
+                const newStock = product.stock + item.quantity;
+                await this.productRepo.updateStock(product.id, newStock);
+            }
+        }
+    }
+
+    return this.orderRepo.remove(id);
   }
 
   async addItem(orderId: string, orderItem: AddOrderItemDto) {
@@ -79,9 +97,6 @@ export class OrderService {
 
     const existingItem = order.items.find(item => item.product.id === product.id);
 
-    const currentQuantityInOrder = existingItem ? existingItem.quantity : 0;
-    const totalDesiredQuantity = currentQuantityInOrder + orderItem.quantity;
-
     if (product.stock < orderItem.quantity) {
       throw new BadRequestException(
        `Estoque insuficiente. Temos apenas ${product.stock}, você pediu mais ${orderItem.quantity}.`
@@ -93,13 +108,13 @@ export class OrderService {
 
     if (existingItem) {
       existingItem.quantity += orderItem.quantity;
-      existingItem.unitPrice = product.price;
-    }else {
+      existingItem.unitPrice = product.price; 
+    } else {
       order.items.push({
         product,
         quantity: orderItem.quantity,
         unitPrice: product.price,
-        order: order,
+        order: order, 
       } as any);
     }
 
@@ -109,25 +124,25 @@ export class OrderService {
   }
 
   async removeItem(orderId: string, itemId: string) {
-    const order = await this.orderRepo.findOrderById(orderId);
+   const order = await this.orderRepo.findOrderById(orderId);
     if (!order) throw new NotFoundException('Pedido não encontrado');
 
     const itemIndex = order.items.findIndex(item => item.id === itemId);
-    
     if (itemIndex === -1) {
        throw new NotFoundException('Item não está neste pedido');
     }
 
     const itemToRemove = order.items[itemIndex];
+    
     const product = await this.productRepo.getProductById(itemToRemove.product.id);
-
     if (product) {
         product.stock += itemToRemove.quantity;
         await this.productRepo.updateStock(product.id, product.stock);
     }
 
-    order.items.splice(itemIndex, 1);
+    await this.orderRepo.deleteItem(itemId); 
 
+    order.items.splice(itemIndex, 1);
     order.totalAmount = this.calculateTotal(order.items);
 
     return this.orderRepo.save(order);

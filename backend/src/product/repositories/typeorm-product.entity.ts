@@ -8,6 +8,8 @@ import { FilterProductDto } from "../dto/filter-product.dto";
 import { Between } from "typeorm/find-options/operator/Between";
 import { MoreThanOrEqual } from "typeorm/find-options/operator/MoreThanOrEqual";
 import { LessThanOrEqual } from "typeorm/find-options/operator/LessThanOrEqual";
+import { PaginatedResult } from "src/client/dto/paginated-result.dto";
+import { ILike } from "typeorm";
 
 @Injectable()
 export class TypeOrmProductRepository implements ProductRepository {
@@ -26,13 +28,13 @@ export class TypeOrmProductRepository implements ProductRepository {
         return this.productRepo.findOneBy({id});
     }
 
-    async findAll(filters: FilterProductDto): Promise<Product[]> {
+    async findAll(filters: FilterProductDto): Promise<PaginatedResult<Product>> {
         const { limit = 10, offset = 0, name, minPrice, maxPrice } = filters;
 
         const where: any = {};
 
         if (filters.name) {
-            where.name = filters.name;
+            where.name = ILike(`%${filters.name}%`);
         }
 
         if (minPrice && maxPrice) {
@@ -42,7 +44,7 @@ export class TypeOrmProductRepository implements ProductRepository {
         } else if (maxPrice) {
             where.price = LessThanOrEqual(maxPrice);
         }
-        return this.productRepo.find({
+        const [data, total] = await this.productRepo.findAndCount({
             where,
             take: limit,
             skip: offset,
@@ -50,6 +52,8 @@ export class TypeOrmProductRepository implements ProductRepository {
                 name: "ASC"
             }
         });
+
+        return { data, total };
     }
 
     async update(id: string, data: Partial<CreateProductDto>): Promise<Product> {

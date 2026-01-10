@@ -6,6 +6,7 @@ import { Repository } from "typeorm/repository/Repository";
 import { InjectRepository } from "@nestjs/typeorm/dist/common/typeorm.decorators";
 import { FilterOrderDto } from "../dto/filter-order.dto";
 import { FindOptionsWhere } from "typeorm";
+import { PaginatedResult } from "src/client/dto/paginated-result.dto";
 
 @Injectable()
 export class TypeormOrderRepository implements OrderRepository {
@@ -22,7 +23,7 @@ export class TypeormOrderRepository implements OrderRepository {
             items: data.items.map(item => ({
                 product: item.product,
                 quantity: item.quantity,
-                price: item.unitPrice,
+                unitPrice: item.unitPrice,
             })),
             totalAmount: data.totalAmount,
             status: 'PENDING',
@@ -38,7 +39,7 @@ export class TypeormOrderRepository implements OrderRepository {
         });
     }
 
-    async findAll(filters: FilterOrderDto): Promise<Order[]> {
+    async findAll(filters: FilterOrderDto): Promise<PaginatedResult<Order>> {
         const { limit = 10, offset = 0, clientId, status } = filters;
 
         const where: FindOptionsWhere<Order> = {};
@@ -51,7 +52,7 @@ export class TypeormOrderRepository implements OrderRepository {
             where.status = status;
         }
 
-        return this.orderRepo.find({
+        const [data, total] = await this.orderRepo.findAndCount({
             where,
             take: limit,
             skip: offset,
@@ -60,6 +61,8 @@ export class TypeormOrderRepository implements OrderRepository {
             },
             relations: ['items', 'client'],
         });
+
+        return { data, total };
     }
 
     async save(order: Order): Promise<Order> {
@@ -74,5 +77,9 @@ export class TypeormOrderRepository implements OrderRepository {
     }
     async remove(id: string): Promise<void> {
         await this.orderRepo.delete(id);
+    }
+
+    async deleteItem(itemId: string): Promise<void> {
+        await this.orderRepo.manager.delete('OrderItem', { id: itemId });
     }
 }

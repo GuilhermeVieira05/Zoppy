@@ -6,6 +6,7 @@ import { FindOptionsWhere, ILike, Repository } from "typeorm";
 import { CreateClienteDto } from "../dto/create_cliente.dto";
 import { FilterClientDto } from "../dto/filter_client.dto";
 import { UpdateClientDto } from "../dto/update-client.dto";
+import { PaginatedResult } from "../dto/paginated-result.dto";
 
 @Injectable()
 export class TypeOrmClientRepository implements ClientRepository {
@@ -23,7 +24,7 @@ export class TypeOrmClientRepository implements ClientRepository {
         return this.clientRepository.findOneBy({id});
     }
 
-    async findAll(filter: FilterClientDto): Promise<Client[]> {
+    async findAll(filter: FilterClientDto): Promise<PaginatedResult<Client>> {
         const { limit = 10, offset = 0, name, email } = filter;
 
         const where: FindOptionsWhere<Client> = {};
@@ -31,7 +32,7 @@ export class TypeOrmClientRepository implements ClientRepository {
         if (name) where.name = ILike(`%${name}%`);
         if (email) where.email = ILike(`%${email}%`);
         
-        return this.clientRepository.find({
+        const [data, total] = await this.clientRepository.findAndCount({
             where,
             take: limit,
             skip: offset,
@@ -39,6 +40,8 @@ export class TypeOrmClientRepository implements ClientRepository {
                 createdAt: "DESC"
             }
         });
+
+        return { data, total };
     }
 
     async updateClient(id: string, data: UpdateClientDto): Promise<Client | null> {

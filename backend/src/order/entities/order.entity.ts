@@ -14,7 +14,7 @@ export class Order {
     @Column()
     clientId: string;
 
-    @OneToMany(() => OrderItem, (item) => item.order, { cascade: true })
+    @OneToMany(() => OrderItem, (item) => item.order, { cascade: true, orphanedRowAction: 'delete', eager: true })
     items: OrderItem[];
 
     @Column()

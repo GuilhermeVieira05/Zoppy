@@ -19,34 +19,47 @@ export class SeedService implements OnModuleInit {
 
   // --- 1. SEED CLIENTES ---
   async seedClients() {
-    const clientes = await this.clientService.findAll({});
+    // Busca verificando se já existe
+    const clientes = await this.clientService.findAll({ limit: 1 });
     
-    if (clientes.length > 0) {
+    if (clientes.total > 0) {
       console.log('🌱 [Clientes] Banco já populado. Pulando seed.');
       return;
     }
 
-    console.log('🌱 [Clientes] Banco vazio. Criando clientes...');
+    console.log('🌱 [Clientes] Banco vazio. Criando 5 clientes...');
 
     const initialClients = [
       {
         name: 'Recrutador da Zoppy',
         email: 'recrutador@zoppy.com.br',
         phone: '11999999999',
-        document: '11122233344',
-        zipCode: '01001000',
-        street: 'Av Paulista',
-        number: '1000'
+        document: '94490934076', 
       },
       {
         name: 'Guilherme Dev FullStack',
         email: 'guilherme@dev.com',
         phone: '31988888888',
-        document: '55566677788',
-        zipCode: '30000000',
-        street: 'Rua do Código',
-        number: '404'
+        document: '66712044030', 
       },
+      {
+        name: 'Ana Silva Gerente',
+        email: 'ana.silva@empresa.com',
+        phone: '21977777777',
+        document: '01285711017', 
+      },
+      {
+        name: 'Carlos Tech Lead',
+        email: 'carlos.tech@startup.io',
+        phone: '41966666666',
+        document: '93503369015', 
+      },
+      {
+        name: 'Marina Designer UI/UX',
+        email: 'marina.art@studio.com',
+        phone: '51955555555',
+        document: '87752935018',
+      }
     ];
 
     for (const client of initialClients) {
@@ -58,76 +71,96 @@ export class SeedService implements OnModuleInit {
 
   // --- 2. SEED PRODUTOS ---
   async seedProducts() {
-    const products = await this.productService.findAll({});
+    const products = await this.productService.findAll({ limit: 1 });
 
-    if (products.length > 0) {
+    if (products.total > 0) {
       console.log('🌱 [Produtos] Banco já populado. Pulando seed.');
       return;
     }
 
-    console.log('🌱 [Produtos] Criando produtos...');
+    console.log('🌱 [Produtos] Criando 5+ produtos...');
 
     const initialProducts = [
       {
         name: 'iPhone 15 Pro Max',
-        description: 'Smartphone Apple com 256GB',
+        description: 'Smartphone Apple com 256GB Titânio',
         price: 8500.00,
         stock: 50,
       },
       {
         name: 'MacBook Air M2',
-        description: 'Notebook leve e potente para devs',
+        description: 'Notebook leve e potente para devs, 16GB RAM',
         price: 7200.00,
         stock: 20,
       },
       {
-        name: 'Fone Bluetooth Sony',
+        name: 'Fone Sony WH-1000XM5',
         description: 'Cancelamento de ruído top de linha',
-        price: 1500.00,
+        price: 1800.00,
         stock: 100,
       },
       {
-        name: 'Monitor Dell 27 4K',
-        description: 'Monitor para produtividade',
-        price: 2500.00,
+        name: 'Monitor Dell UltraSharp 27 4K',
+        description: 'Monitor IPS para produtividade e cores reais',
+        price: 3200.00,
         stock: 30,
+      },
+      {
+        name: 'Teclado Mecânico Keychron',
+        description: 'Teclado sem fio switch brown',
+        price: 650.00,
+        stock: 45,
+      },
+      {
+        name: 'Mouse Logitech MX Master 3S',
+        description: 'Melhor mouse para produtividade',
+        price: 550.00,
+        stock: 60,
       }
     ];
 
     for (const prod of initialProducts) {
-      await this.productService.create(prod);
+      await this.productService.create(prod); 
     }
     console.log('✅ [Produtos] Concluído!');
   }
 
-  // --- 3. SEED PEDIDOS (O Pulo do Gato) ---
+  // --- 3. SEED PEDIDOS ---
   async seedOrders() {
-    const orders = await this.orderService.findAll();
+    const ordersResult = await this.orderService.findAll({});
 
-    if (orders.length > 0) {
+    if (ordersResult.total > 0) {
       console.log('🌱 [Pedidos] Banco já populado. Pulando seed.');
       return;
     }
 
-    console.log('🌱 [Pedidos] Criando pedidos...');
+    console.log('🌱 [Pedidos] Criando 5 pedidos variados...');
 
-    const allClients = await this.clientService.findAll({});
-    const allProducts = await this.productService.findAll({});
+    const clientsResult = await this.clientService.findAll({ limit: 100 });
+    const productsResult = await this.productService.findAll({ limit: 100 });
 
-    if (allClients.length === 0 || allProducts.length === 0) {
-      console.log('⚠️ [Pedidos] Não há clientes ou produtos suficientes para criar pedidos.');
+    const clients = clientsResult.data;
+    const products = productsResult.data;
+
+    if (clients.length < 5 || products.length < 5) {
+      console.log('⚠️ [Pedidos] Clientes ou produtos insuficientes. Rode o seed novamente.');
       return;
     }
 
-    const clientRecrutador = allClients[0];
-    const clientGuilherme = allClients[1];
-    
-    const iphone = allProducts.find(p => p.name.includes('iPhone'));
-    const macbook = allProducts.find(p => p.name.includes('MacBook'));
-    const fone = allProducts.find(p => p.name.includes('Fone'));
+    // Mapeando produtos para facilitar
+    const iphone = products.find(p => p.name.includes('iPhone'));
+    const macbook = products.find(p => p.name.includes('MacBook'));
+    const fone = products.find(p => p.name.includes('Fone'));
+    const monitor = products.find(p => p.name.includes('Monitor'));
+    const teclado = products.find(p => p.name.includes('Teclado'));
+    const mouse = products.find(p => p.name.includes('Mouse'));
+
+    if (!iphone || !macbook || !fone) { 
+        console.log('Erro ao encontrar produtos pelo nome'); return; 
+    }
 
     await this.orderService.create({
-      clientId: clientRecrutador.id,
+      clientId: clients[0].id,
       items: [
         { productId: iphone.id, quantity: 1 },
         { productId: fone.id, quantity: 1 }
@@ -135,9 +168,33 @@ export class SeedService implements OnModuleInit {
     });
 
     await this.orderService.create({
-      clientId: clientGuilherme.id,
+      clientId: clients[1].id, 
       items: [
-        { productId: macbook.id, quantity: 2 }
+        { productId: macbook.id, quantity: 1 },
+        { productId: monitor.id, quantity: 2 }, 
+        { productId: teclado.id, quantity: 1 }
+      ]
+    });
+
+    await this.orderService.create({
+      clientId: clients[2].id, 
+      items: [
+        { productId: mouse.id, quantity: 5 }, 
+        { productId: teclado.id, quantity: 2 }
+      ]
+    });
+
+    await this.orderService.create({
+      clientId: clients[3].id, 
+      items: [
+        { productId: monitor.id, quantity: 1 }
+      ]
+    });
+
+    await this.orderService.create({
+      clientId: clients[4].id, 
+      items: [
+        { productId: iphone.id, quantity: 1 }
       ]
     });
 
