@@ -1,0 +1,54 @@
+version: '1.0'
+
+services: 
+  frontend:
+    build: 
+      context: ./frontend
+      dockerfile: dockerfile
+    ports: 
+      - "4200:4200"
+    container_name: zoppy_frontend
+    restart: always
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+  backend:
+    build: 
+      context: ./backend   
+      target: development
+    ports: 
+      - "3000:3000"
+    container_name: zoppy_backend
+    restart: always
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+      - DB_NAME=zoppy_db
+      - PORT=3000
+    depends_on:
+      - db
+    command: npm run start:dev
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    
+  db:
+    image: postgres:15-alpine
+    container_name: zoppy_postgres
+    ports:
+      - "5434:5432"
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=zoppy_db
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
