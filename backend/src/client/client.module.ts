@@ -19,4 +19,4 @@ import { TypeOrmClientRepository } from "./repositories/typeorm-client.repositor
     ],
     exports: [ClientService]
 })
-export class ClienteModule {}
+export class ClientModule {}

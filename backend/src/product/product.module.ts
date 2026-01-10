@@ -18,6 +18,6 @@ import { Product } from './entities/product.entity';
       useClass: TypeOrmProductRepository,
     }
   ],
-  exports: [ProductRepository]
+  exports: [ProductService, ProductRepository]
 })
 export class ProductModule {}

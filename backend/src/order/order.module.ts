@@ -22,5 +22,6 @@ import { TypeormOrderRepository } from './repositories/typeorm-order.repository'
       useClass: TypeormOrderRepository
     }
   ],
+  exports: [OrderService]
 })
 export class OrderModule {}

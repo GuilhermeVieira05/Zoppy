@@ -14,7 +14,7 @@ export class SeedService implements OnModuleInit {
   async onModuleInit() {
     await this.seedClients();
     await this.seedProducts();
-    await this.seedOrders(); // <--- Executa por último pois depende dos outros dois
+    await this.seedOrders(); 
   }
 
   // --- 1. SEED CLIENTES ---
@@ -111,7 +111,6 @@ export class SeedService implements OnModuleInit {
 
     console.log('🌱 [Pedidos] Criando pedidos...');
 
-    // A. Buscamos os dados REAIS do banco para pegar os UUIDs gerados
     const allClients = await this.clientService.findAll({});
     const allProducts = await this.productService.findAll({});
 
@@ -120,7 +119,6 @@ export class SeedService implements OnModuleInit {
       return;
     }
 
-    // Pegamos referências (Assumindo que o seed anterior funcionou)
     const clientRecrutador = allClients[0];
     const clientGuilherme = allClients[1];
     
@@ -128,8 +126,6 @@ export class SeedService implements OnModuleInit {
     const macbook = allProducts.find(p => p.name.includes('MacBook'));
     const fone = allProducts.find(p => p.name.includes('Fone'));
 
-    // B. Criamos os Pedidos
-    // Pedido 1: Recrutador comprou 1 iPhone e 1 Fone
     await this.orderService.create({
       clientId: clientRecrutador.id,
       items: [
@@ -138,7 +134,6 @@ export class SeedService implements OnModuleInit {
       ]
     });
 
-    // Pedido 2: Guilherme comprou 2 Macbooks (Ostentação)
     await this.orderService.create({
       clientId: clientGuilherme.id,
       items: [

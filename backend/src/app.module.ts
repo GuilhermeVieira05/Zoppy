@@ -2,10 +2,11 @@ import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ClienteModule } from './client/cliente.module';
+import { ClientModule } from './client/client.module';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ProductModule } from './product/product.module';
 import { OrderModule } from './order/order.module';
+import { DatabaseModule } from './database/database.module';
 
 @Module({
   imports: [
@@ -27,7 +28,7 @@ import { OrderModule } from './order/order.module';
         synchronize: true, 
       }),
     }), 
-    ClienteModule, ProductModule, OrderModule
+    ClientModule, ProductModule, OrderModule, DatabaseModule
   ],
   controllers: [AppController],
   providers: [AppService],
