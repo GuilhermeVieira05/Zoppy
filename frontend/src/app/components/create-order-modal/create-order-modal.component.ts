@@ -37,14 +37,11 @@ export class CreateOrderModalComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // Carrega dados para os Selects
     this.clientService.getClients({ limit: 100 }).subscribe(res => this.clients = res.data);
     this.productService.getProducts({ limit: 100 }).subscribe(res => this.products = res.data);
 
-    // Inicia com 1 item
     this.addItem();
 
-    // Recalcula total ao mudar qualquer valor
     this.orderForm.valueChanges.subscribe(() => this.calculateTotal());
   }
 

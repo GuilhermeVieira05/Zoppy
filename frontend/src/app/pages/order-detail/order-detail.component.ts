@@ -3,17 +3,14 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 
-// Services
 import { OrderService } from '../../services/order.service';
 import { ProductService } from '../../services/product.service';
 import { ToastService } from '../../services/toast.service';
 
-// Models
-import { Order, OrderItem } from '../../models/order'; // Importe o OrderItem para tipagem
+import { Order, OrderItem } from '../../models/order';
 import { Product } from '../../models/product';
 
-// Components
-import { ConfirmationModalComponent } from '../../components/confirmation-modal/confirmation-modal.component'; // Ajuste o caminho se necessário
+import { ConfirmationModalComponent } from '../../components/confirmation-modal/confirmation-modal.component';
 
 @Component({
   selector: 'app-order-detail',
@@ -22,7 +19,7 @@ import { ConfirmationModalComponent } from '../../components/confirmation-modal/
     CommonModule, 
     FormsModule, 
     RouterModule, 
-    ConfirmationModalComponent // <--- Importante!
+    ConfirmationModalComponent 
   ],
   templateUrl: './order-detail.component.html',
 })
@@ -31,13 +28,11 @@ export class OrderDetailComponent implements OnInit {
   products: Product[] = []; 
   isLoading = false;
 
-  // Form de adicionar
   selectedProductId: string = '';
   quantity: number = 1;
 
-  // Controle do Modal
   showModal = false;
-  itemToDelete: OrderItem | null = null; // Guarda o item que será excluido
+  itemToDelete: OrderItem | null = null;
 
   constructor(
     private route: ActivatedRoute,
@@ -103,30 +98,22 @@ export class OrderDetailComponent implements OnInit {
     });
   }
 
-  // --- LÓGICA DO MODAL ---
-
-  // 1. Abre o modal e guarda o item
   openDeleteModal(item: OrderItem) {
     this.itemToDelete = item;
     this.showModal = true;
   }
 
-  // 2. Fecha o modal sem fazer nada
   cancelDelete() {
     this.showModal = false;
     this.itemToDelete = null;
   }
 
-  // 3. Executa a exclusão de fato
   confirmDelete() {
     if (!this.order || !this.itemToDelete) return;
 
-    // Fecha o modal imediatamente para mostrar loading na tela principal
     this.showModal = false; 
     this.isLoading = true;
 
-    // IMPORTANTE: Aqui assume-se que 'itemToDelete.id' é o ID do OrderItem.
-    // Se seu backend espera o ID do Produto, troque para this.itemToDelete.product.id
     this.orderService.removeItem(this.order.id, this.itemToDelete.id!).subscribe({
       next: (updatedOrder) => {
         this.order = updatedOrder;
@@ -138,7 +125,7 @@ export class OrderDetailComponent implements OnInit {
         console.error(err);
         this.toastService.error('Erro ao remover item.');
         this.isLoading = false;
-        this.itemToDelete = null; // Reseta mesmo com erro
+        this.itemToDelete = null;
       }
     });
   }

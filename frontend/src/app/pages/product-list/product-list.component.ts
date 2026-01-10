@@ -4,19 +4,16 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, map, startWith, switchMap, tap } from 'rxjs/operators';
 
-// Components
 import { ProductCardComponent } from '../../components/product-card/product-card.component';
 import { CreateProductModalComponent } from '../../components/create-product-modal/create-product-modal.component';
 import { ConfirmationModalComponent } from '../../components/confirmation-modal/confirmation-modal.component';
 import { PaginationComponent } from '../../components/pagination/pagination.component';
 
-// Services & Models
 import { ProductService } from '../../services/product.service';
 import { ToastService } from '../../services/toast.service';
 import { Product } from '../../models/product';
 import { PaginatedResponse } from '../../models/paginated-result';
 
-// Icons
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import { lucidePlus, lucideSearch, lucidePackageX } from '@ng-icons/lucide';
 
@@ -36,14 +33,12 @@ export class ProductListComponent implements OnInit {
   searchControl = new FormControl('');
   refresh$ = new BehaviorSubject<void>(undefined);
   
-  // Paginação
   currentPage$ = new BehaviorSubject<number>(1);
   itemsPerPage$ = new BehaviorSubject<number>(5);
   totalItems = 0;
   pageSizeOptions = [5, 10, 20, 50];
   skeletonItems = new Array(5);
 
-  // Modais
   showCreateModal = false;
   showDeleteModal = false;
   productToDeleteId: string | null = null;
@@ -82,11 +77,9 @@ export class ProductListComponent implements OnInit {
     );
   }
 
-  // Ações de Paginação
   onPageChange(page: number) { this.currentPage$.next(page); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   onPageSizeChange(size: number) { this.itemsPerPage$.next(size); this.currentPage$.next(1); }
 
-  // Ações de Modal (Create/Edit)
   openCreateModal() { this.productToEdit = null; this.showCreateModal = true; }
   
   handleEditRequest(product: Product) { this.productToEdit = product; this.showCreateModal = true; }
@@ -113,7 +106,6 @@ export class ProductListComponent implements OnInit {
     }
   }
 
-  // Ações de Delete
   handleDeleteRequest(id: string) { this.productToDeleteId = id; this.showDeleteModal = true; }
   
   confirmDelete() {

@@ -4,19 +4,16 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, map, startWith, switchMap, tap } from 'rxjs/operators';
 
-// Imports
 import { OrderService } from '../../services/order.service';
 import { ToastService } from '../../services/toast.service';
 import { Order, CreateOrderInput } from '../../models/order';
 import { PaginatedResponse } from '../../models/paginated-result';
 
-// Componentes
 import { OrderCardComponent } from '../../components/order-card/order-card.component';
 import { CreateOrderModalComponent } from '../../components/create-order-modal/create-order-modal.component';
 import { PaginationComponent } from '../../components/pagination/pagination.component';
 import { ConfirmationModalComponent } from '../../components/confirmation-modal/confirmation-modal.component';
 
-// Icons
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import { lucidePlus, lucideSearch, lucideShoppingCart } from '@ng-icons/lucide';
 
@@ -34,17 +31,15 @@ import { lucidePlus, lucideSearch, lucideShoppingCart } from '@ng-icons/lucide';
 export class OrderListComponent implements OnInit {
   
   orders$!: Observable<Order[]>;
-  searchControl = new FormControl(''); // Pode usar para buscar por ClienteID ou Status no futuro
+  searchControl = new FormControl(''); 
   refresh$ = new BehaviorSubject<void>(undefined);
 
-  // Paginação
   currentPage$ = new BehaviorSubject<number>(1);
   itemsPerPage$ = new BehaviorSubject<number>(5);
   totalItems = 0;
   pageSizeOptions = [5, 10, 20, 50];
   skeletonItems = new Array(5);
 
-  // Modais
   showCreateModal = false;
   showDeleteModal = false;
   orderToDeleteId: string | null = null;
@@ -55,13 +50,11 @@ export class OrderListComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    // Reset página ao filtrar
     this.searchControl.valueChanges.pipe(
       debounceTime(400), 
       distinctUntilChanged()
     ).subscribe(() => this.currentPage$.next(1));
 
-    // Pipeline
     this.orders$ = combineLatest([
       this.searchControl.valueChanges.pipe(startWith('')),
       this.currentPage$,
@@ -69,8 +62,6 @@ export class OrderListComponent implements OnInit {
       this.refresh$
     ]).pipe(
       switchMap(([term, page, limit]) => {
-        // term aqui não está sendo usado no service ainda, mas a estrutura está pronta
-        // Se quiser filtrar por cliente, teria que passar o ID no 'term' ou criar um select de filtro
         return this.orderService.findAll({
           limit,
           offset: (page - 1) * limit
@@ -88,7 +79,6 @@ export class OrderListComponent implements OnInit {
     );
   }
 
-  // Paginação
   onPageChange(page: number) {
     this.currentPage$.next(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -99,9 +89,7 @@ export class OrderListComponent implements OnInit {
     this.currentPage$.next(1);
   }
 
-  // Criação
   handleCreateOrder(formData: any) {
-    // Transforma o formulário (items: [{productId, quantity}]) no formato do backend
     const payload: CreateOrderInput = {
       clientId: formData.clientId,
       items: formData.items.map((i: any) => ({
@@ -118,7 +106,6 @@ export class OrderListComponent implements OnInit {
       },
       error: (err) => {
         console.error(err);
-        // Trata erro de estoque vindo do backend
         if (err.status === 400 && err.error?.message) {
            this.toastService.error(err.error.message);
         } else {
@@ -128,7 +115,6 @@ export class OrderListComponent implements OnInit {
     });
   }
 
-  // Deleção
   handleDeleteRequest(id: string) {
     this.orderToDeleteId = id;
     this.showDeleteModal = true;
